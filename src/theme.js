@@ -1,5 +1,5 @@
 export const C = {
-  brand: '#01add3', brandDark: '#0189a8', ink: '#384047', muted: '#7a7a7a', line: '#dae7e9', bg: '#f9f8fd', white: '#fff',
+  brand: '#01add3', brandDark: '#0189a8', ink: '#232f3e', muted: '#6b7780', line: '#d5dfe2', bg: '#eef3f5', nav: '#2b3238', nav2: '#384047', deep: '#056b84', star: '#ffa41c', white: '#fff',
   ok: '#16a34a', red: '#dc2626', warn: '#d97706', soft: '#e9f8f9',
 };
 export const tiles = ['#fde68a', '#bfdbfe', '#fecaca', '#d9f99d', '#e9d5ff', '#fbcfe8', '#a7f3d0', '#fed7aa'];

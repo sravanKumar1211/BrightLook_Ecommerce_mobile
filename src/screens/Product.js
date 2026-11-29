@@ -31,15 +31,15 @@ export default function ProductScreen({ route, navigation }) {
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ height: 260, backgroundColor: '#fff', padding: 14 }}><Img src={p.images[0]?.url || variant.image_url} alt={p.title} seed={p.id} /></View>
       <Card>
-        {off > 0 && <Text style={{ color: C.ok, fontWeight: '800' }}>{off}% OFF</Text>}
-        <Text style={{ fontSize: 20, fontWeight: '800', marginVertical: 4 }}>{p.title}</Text>
-        {p.brand ? <Text style={{ color: C.muted }}>Brand: {p.brand}</Text> : null}
+        {off > 0 && <Text style={{ color: '#cc0c39', fontWeight: '700', fontSize: 13 }}>-{off}% off</Text>}
+        <Text style={{ fontSize: 19, fontWeight: '600', marginVertical: 4, color: C.ink }}>{p.title}</Text>
+        {p.brand ? <Text style={{ color: C.deep }}>Visit the {p.brand} Store</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
-          <Text testID="pdp-price" style={{ fontSize: 28, fontWeight: '800' }}>{inr(unit)}</Text>
-          {variant.mrp > unit && <Text style={{ color: C.muted, textDecorationLine: 'line-through' }}>{inr(variant.mrp)}</Text>}
+          <Text testID="pdp-price" style={{ fontSize: 28, fontWeight: '500', color: C.ink }}>{inr(unit)}</Text>
+          {variant.mrp > unit && <Text style={{ color: C.muted }}>M.R.P.: <Text style={{ textDecorationLine: 'line-through' }}>{inr(variant.mrp)}</Text></Text>}
           <Text style={{ color: C.muted, fontSize: 11 }}>Incl GST</Text>
         </View>
-        <Text style={{ backgroundColor: '#f0fdf4', padding: 8, borderRadius: 8, marginTop: 8, fontSize: 12, fontWeight: '600' }}>🚚 Free delivery on ₹1000+   ⚡ 60 Mins   💵 Pay on Delivery</Text>
+        <Text style={{ backgroundColor: C.soft, padding: 8, borderRadius: 8, marginTop: 8, fontSize: 12, fontWeight: '600' }}>🚚 Free delivery on ₹1000+   ⚡ 60 Mins   💵 Pay on Delivery</Text>
         {variant.bulk_prices.length > 0 && (
           <View style={{ backgroundColor: C.soft, borderRadius: 10, padding: 10, marginTop: 10 }}>
             <Text style={{ fontWeight: '800' }}>Unlock Bulk Prices</Text>

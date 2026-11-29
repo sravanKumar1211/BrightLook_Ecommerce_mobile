@@ -58,22 +58,20 @@ export function ProductCard({ p, navigation }) {
     <View style={[s.pcard, { width: `${100 / cols - 1.5}%` }]}>
       <TouchableOpacity onPress={open} style={s.pimg}>
         <Img src={p.image_url} alt={p.title} seed={p.id} />
-        {off > 0 && <Text style={s.save}>Save {off}%</Text>}
+        {off > 0 && <Text style={s.save}>-{off}%</Text>}
       </TouchableOpacity>
       <View style={{ padding: 8, gap: 3, flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
-          <Text style={{ fontSize: 17, fontWeight: '800' }}>{inr(p.price)}</Text>
-          {off > 0 && <Text style={{ color: C.muted, textDecorationLine: 'line-through', fontSize: 12 }}>{inr(p.mrp)}</Text>}
-        </View>
+        <TouchableOpacity onPress={open}><Text numberOfLines={2} style={{ fontSize: 13, minHeight: 36, color: C.ink }}>{p.title}</Text></TouchableOpacity>
+        <Text style={{ fontSize: 19, fontWeight: '700', color: C.ink }}>{inr(p.price)}</Text>
+        {off > 0 && <Text style={{ color: C.muted, fontSize: 12 }}>M.R.P.: <Text style={{ textDecorationLine: 'line-through' }}>{inr(p.mrp)}</Text></Text>}
         {p.bulk_price ? <Text style={{ color: C.brandDark, fontSize: 12, fontWeight: '600' }}>Bulk price {inr(p.bulk_price)}</Text> : null}
-        <TouchableOpacity onPress={open}><Text numberOfLines={3} style={{ fontWeight: '600', fontSize: 13, minHeight: 50 }}>{p.title}</Text></TouchableOpacity>
         <Text style={{ color: C.ok, fontSize: 11, fontWeight: '600' }}>Assured 1% cashback</Text>
         {p.spec_tag ? <Text style={s.chip}>{p.spec_tag}</Text> : null}
         <View style={{ marginTop: 'auto', paddingTop: 6 }}>
           {!p.in_stock ? <Btn small kind="plain" disabled title="Sold Out" style={s.btnO} />
             : multi ? <Btn small kind="outline" title={`${p.variant_count} Options`} onPress={open} />
             : inCart ? <Stepper qty={inCart.qty} onChange={(q) => dispatch(setQty({ variant_id: p.variant_id, qty: q }))} />
-            : <Btn small kind="outline" title="Add" testID={`add-${p.handle}`} onPress={() => {
+            : <Btn small kind="primary" title="Add to Cart" testID={`add-${p.handle}`} onPress={() => {
               dispatch(addItem({ variant_id: p.variant_id, qty: 1, title: p.title, variant_title: null, price: p.price, mrp: p.mrp, image_url: p.image_url, handle: p.handle }));
               dispatch(toast('Added to cart', 'success'));
             }} />}
@@ -108,17 +106,17 @@ export function Toast() {
 }
 
 export const s = StyleSheet.create({
-  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
+  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 99, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
   btnP: { backgroundColor: C.brand, borderColor: C.brand }, btnO: { borderColor: C.brand }, btnD: { backgroundColor: C.ink, borderColor: C.ink }, btnR: { borderColor: '#fecaca' },
   btnT: { fontWeight: '700', color: '#fff', fontSize: 14 },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, backgroundColor: '#fff', color: C.ink },
-  card: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: C.line, padding: 14, marginHorizontal: 12, marginVertical: 6 },
+  input: { borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, backgroundColor: '#fff', color: C.ink },
+  card: { backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: C.line, padding: 14, marginHorizontal: 10, marginVertical: 5, elevation: 1 },
   err: { color: '#991b1b', backgroundColor: '#fef2f2', padding: 10, borderRadius: 8, marginVertical: 6 },
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: C.brand, borderRadius: 10, overflow: 'hidden' },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: C.brand, borderRadius: 99, overflow: 'hidden' },
   stepBtn: { backgroundColor: C.brand, width: 38, height: 34, alignItems: 'center', justifyContent: 'center' }, stepT: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  pcard: { width: '48.5%', backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: C.line, marginBottom: 10, overflow: 'hidden' },
-  pimg: { height: 130, padding: 8, backgroundColor: '#fafafa' },
-  save: { position: 'absolute', left: 6, top: 6, backgroundColor: C.ok, color: '#fff', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, overflow: 'hidden' },
+  pcard: { width: '48.5%', backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: C.line, marginBottom: 10, overflow: 'hidden', elevation: 1 },
+  pimg: { height: 140, padding: 8, backgroundColor: '#fff' },
+  save: { position: 'absolute', left: 6, top: 6, backgroundColor: '#cc0c39', color: '#fff', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
   chip: { backgroundColor: '#f1f5f9', color: '#334155', fontSize: 11, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, alignSelf: 'flex-start', overflow: 'hidden' },
   toastWrap: { position: 'absolute', bottom: 90, left: 0, right: 0, alignItems: 'center' },
   toast: { backgroundColor: '#1c1f26', color: '#fff', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, overflow: 'hidden', fontWeight: '600' },

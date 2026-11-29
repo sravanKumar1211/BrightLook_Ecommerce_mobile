@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { store } from './src/store';
+import { wakeServer } from './src/api';
 import { hydrate } from './src/store/slices';
 import { C } from './src/theme';
 import { Toast, Loader } from './src/components/ui';
@@ -28,7 +29,7 @@ const icon = (e) => ({ focused }) => <Text style={{ fontSize: 20, opacity: focus
 function Tabs() {
   const count = useSelector((s) => s.cart.items.reduce((n, i) => n + i.qty, 0));
   return (
-    <Tab.Navigator screenOptions={{ tabBarActiveTintColor: C.brand, headerTitleStyle: { fontWeight: '800' } }}>
+    <Tab.Navigator screenOptions={{ tabBarActiveTintColor: C.brand, tabBarInactiveTintColor: '#6b7780', tabBarStyle: { height: 62, paddingBottom: 8, paddingTop: 6, borderTopColor: C.line }, tabBarLabelStyle: { fontSize: 11, fontWeight: '600' }, headerStyle: { backgroundColor: C.nav }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' } }}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false, tabBarIcon: icon('🏠'), tabBarButtonTestID: 'tab-home' }} />
       <Tab.Screen name="Categories" component={CategoriesScreen} options={{ tabBarIcon: icon('🗂️'), tabBarButtonTestID: 'tab-categories' }} />
       <Tab.Screen name="Cart" component={CartScreen} options={{ tabBarIcon: icon('🛒'), tabBarBadge: count || undefined, tabBarButtonTestID: 'tab-cart' }} />
@@ -40,11 +41,11 @@ function Tabs() {
 function Root() {
   const dispatch = useDispatch();
   const ready = useSelector((s) => s.auth.ready);
-  useEffect(() => { dispatch(hydrate()); }, [dispatch]);
+  useEffect(() => { wakeServer(); dispatch(hydrate()); }, [dispatch]);
   if (!ready) return <View style={{ flex: 1, justifyContent: 'center' }}><Loader /></View>;
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerTintColor: C.ink, headerTitleStyle: { fontWeight: '700' } }}>
+      <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: C.nav }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="Collection" component={ListingScreen} options={{ title: 'Products' }} />
         <Stack.Screen name="Search" component={ListingScreen} options={{ title: 'Search' }} />
@@ -79,7 +80,7 @@ export default function App() {
   return (
     <Provider store={store}>
       <SafeAreaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Root />
         <Toast />
       </SafeAreaProvider>
