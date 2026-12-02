@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { C, useCols } from '../theme';
 import { useData } from '../store';
 import { fetchData, checkPincode, setPincode } from '../store/slices';
-import { Grid, Loader, ErrorText, Empty, Btn, Input, ProductCard } from '../components/ui';
+import { Grid, Loader, ErrorText, Empty, Btn, Input, ProductCard, Img } from '../components/ui';
 
 function PinBar() {
   const dispatch = useDispatch();
@@ -13,15 +13,17 @@ function PinBar() {
   const [pin, setPin] = useState(pincode);
   useEffect(() => setPin(pincode), [pincode]);
   return (
-    <View style={{ paddingHorizontal: 12, paddingVertical: 8, backgroundColor: C.nav2 }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <Text style={{ fontSize: 16 }}>📍</Text>
-        <TextInput testID="pincode-input" placeholderTextColor="#cbd5da" style={{ flex: 1, color: '#fff', paddingVertical: 2, fontSize: 14 }}
-          placeholder="Enter delivery pincode" keyboardType="number-pad" maxLength={6} value={pin}
-          onChangeText={(t) => { const v = t.replace(/\D/g, ''); setPin(v); if (v.length === 6) { dispatch(setPincode(v)); dispatch(checkPincode(v)); } }} />
+    <View style={{ paddingHorizontal: 14, paddingBottom: 6, backgroundColor: C.nav2 }}>
+      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+        <Text style={{ fontSize: 20 }}>📍</Text>
+        <View style={{ flex: 1 }}>
+          <TextInput testID="pincode-input" placeholderTextColor="#e3edf0" style={{ color: '#fff', paddingVertical: 0, fontSize: 16, fontWeight: '700' }}
+            placeholder="Add your location" keyboardType="number-pad" maxLength={6} value={pin}
+            onChangeText={(t) => { const v = t.replace(/\D/g, ''); setPin(v); if (v.length === 6) { dispatch(setPincode(v)); dispatch(checkPincode(v)); } }} />
+          <Text style={{ color: service ? '#9be7ff' : '#cbd5da', fontSize: 12.5, marginTop: 2 }}>{service ? `Delivering to ${service.area} in ${service.eta_minutes} mins` : 'To see items in your area'}</Text>
+        </View>
       </View>
-      {service && <Text style={{ color: '#7ee2a0', marginTop: 4, fontWeight: '600' }}>Delivering to {service.area} in {service.eta_minutes} mins ⚡</Text>}
-      {pinError ? <Text style={{ color: '#ff9b9b', marginTop: 4 }}>{pinError}</Text> : null}
+      {pinError ? <Text style={{ color: '#ffb4b4', marginTop: 4 }}>{pinError}</Text> : null}
     </View>
   );
 }
@@ -34,52 +36,59 @@ const SearchBar = ({ navigation }) => {
   const count = useSelector((s) => s.cart.items.reduce((n, i) => n + i.qty, 0));
   const go = () => q.trim() && navigation.navigate('Search', { q: q.trim() });
   return (
-    <View style={{ backgroundColor: C.nav, paddingTop: insets.top + 6, paddingBottom: 10, paddingHorizontal: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <View style={{ backgroundColor: '#fff', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 }}>
-          <Image source={logo} style={{ width: 92, height: 28 }} resizeMode="contain" />
+    <View style={{ backgroundColor: C.nav2, paddingTop: insets.top + 8, paddingHorizontal: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <View style={{ backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4 }}>
+          <Image source={logo} style={{ width: 88, height: 28 }} resizeMode="contain" />
         </View>
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={() => navigation.navigate('Cart')} style={{ padding: 4 }}>
-          <Text style={{ fontSize: 24, color: '#fff' }}>🛒</Text>
-          {count > 0 && <Text style={{ position: 'absolute', right: -2, top: -2, backgroundColor: C.brand, color: '#fff', fontSize: 11, fontWeight: '800', minWidth: 18, textAlign: 'center', borderRadius: 9, overflow: 'hidden' }}>{count}</Text>}
+        <TouchableOpacity onPress={() => navigation.navigate('Account')} style={{ backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 14, height: 40, justifyContent: 'center' }}>
+          <Text style={{ fontWeight: "700", color: "#080d0b" }}>👤</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('Cart')} style={{ backgroundColor: C.brand, borderRadius: 12, width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, color: '#fff' }}>🛒</Text>
+          {count > 0 && <Text style={{ position: 'absolute', right: -6, top: -6, backgroundColor: '#fff', color: C.brandDark, fontSize: 11, fontWeight: '800', minWidth: 18, textAlign: 'center', borderRadius: 9, overflow: 'hidden' }}>{count}</Text>}
         </TouchableOpacity>
       </View>
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderRadius: 8, overflow: 'hidden' }}>
-        <TextInput testID="search-input" style={{ flex: 1, paddingHorizontal: 12, paddingVertical: 9, fontSize: 15, color: C.ink }} placeholder="Search for Cement, Plywood, Fevicol…" placeholderTextColor="#8a979d" value={q} onChangeText={setQ} onSubmitEditing={go} returnKeyType="search" />
-        <TouchableOpacity onPress={go} style={{ backgroundColor: C.brand, paddingHorizontal: 16, justifyContent: 'center' }}><Text style={{ fontSize: 17 }}>🔍</Text></TouchableOpacity>
+      <PinBar />
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#f1f4f5', borderRadius: 12, paddingHorizontal: 12, marginBottom: 12 }}>
+        <Text style={{ fontSize: 16, color: '#6b7479' }}>🔍</Text>
+        <TextInput testID="search-input" style={{ flex: 1, paddingHorizontal: 10, paddingVertical: 12, fontSize: 16, color: C.ink }} placeholder='Search for "cement"' placeholderTextColor="#8a979d" value={q} onChangeText={setQ} onSubmitEditing={go} returnKeyType="search" />
       </View>
     </View>
   );
 };
 
 export function HomeScreen({ navigation }) {
+  const { width } = useCols();
   const { data, loading, error } = useData('home', '/home');
   if (loading && !data) return <Loader />;
   if (error) return <ErrorText msg={error} />;
   const hero = data.hero[0];
   const subcats = data.categories.flatMap((g) => g.children);
+  const ccols = width >= 1000 ? 7 : width >= 720 ? 5 : 3;
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 30 }}>
       <SearchBar navigation={navigation} />
-      <PinBar />
       {hero && (
-        <View style={{ backgroundColor: C.brand, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 60 }}>
+        <View style={{ backgroundColor: C.brand, marginHorizontal: 14, marginTop: 16, borderRadius: 24, padding: 22 }}>
           <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800' }}>{hero.title}</Text>
-          <Text style={{ color: '#fff', marginVertical: 8 }}>{hero.subtitle}</Text>
-          <Btn kind="dark" title={hero.cta_label} style={{ alignSelf: 'flex-start' }} onPress={() => navigation.navigate('Collection', { slug: hero.link.split('/').pop() })} />
+          <Text style={{ color: '#eafafd', marginVertical: 8, fontSize: 15 }}>{hero.subtitle}</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Collection', { slug: hero.link.split('/').pop() })} style={{ alignSelf: 'flex-start', backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 22, paddingVertical: 11, marginTop: 4 }}>
+            <Text style={{ color: C.brandDark, fontWeight: '800' }}>{hero.cta_label}</Text>
+          </TouchableOpacity>
         </View>
       )}
-      <View style={{ marginTop: -44, marginHorizontal: 10, backgroundColor: '#fff', borderRadius: 8, paddingVertical: 12, elevation: 2 }}>
-      <Text style={{ fontSize: 17, fontWeight: '700', marginHorizontal: 12, marginBottom: 8, color: C.ink }}>Shop by category</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
+      <Text style={{ fontSize: 22, fontWeight: '800', marginHorizontal: 14, marginTop: 22, marginBottom: 12, color: C.ink }}>Shop by category</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, justifyContent: 'space-between' }}>
         {subcats.map((c) => (
-          <TouchableOpacity key={c.id} testID={`cat-${c.slug}`} onPress={() => navigation.navigate('Collection', { slug: c.slug })}
-            style={{ width: 92, backgroundColor: C.soft, borderRadius: 8, padding: 8, alignItems: 'center' }}>
-            <Text style={{ fontSize: 26 }}>{c.icon}</Text><Text numberOfLines={2} style={{ fontSize: 11, textAlign: 'center', fontWeight: '600' }}>{c.name}</Text>
+          <TouchableOpacity key={c.id} testID={`cat-${c.slug}`} onPress={() => navigation.navigate('Collection', { slug: c.slug })} style={{ width: `${100 / ccols - 2}%`, marginBottom: 14, alignItems: 'center' }}>
+            <View style={{ width: '100%', aspectRatio: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {c.image_url ? <Img src={c.image_url} alt={c.name} seed={c.id} /> : <Text style={{ fontSize: 34 }}>{c.icon}</Text>}
+            </View>
+            <Text numberOfLines={2} style={{ fontSize: 12.5, textAlign: 'center', fontWeight: '500', marginTop: 6, color: C.ink }}>{c.name}</Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
       </View>
       <Text style={{ fontSize: 20, fontWeight: '700', margin: 12, marginBottom: 2, marginTop: 16, color: C.ink }}>Deals Of The Week</Text>
       <Text style={{ color: C.muted, marginHorizontal: 12, marginBottom: 8 }}>{data.deals.length} products at our lowest ever price</Text>
@@ -93,7 +102,7 @@ export function HomeScreen({ navigation }) {
       </View>
       <Text style={{ fontSize: 20, fontWeight: '800', margin: 12 }}>Customers love Bright Look Homes</Text>
       {data.testimonials.map((t) => (
-        <View key={t.id} style={{ backgroundColor: '#fff', marginHorizontal: 12, marginBottom: 8, padding: 14, borderRadius: 8 }}>
+        <View key={t.id} style={{ backgroundColor: '#fff', marginHorizontal: 12, marginBottom: 8, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: C.line }}>
           <Text>“{t.quote}”</Text><Text style={{ fontWeight: '700', marginTop: 6 }}>{t.name}</Text><Text style={{ color: C.muted, fontSize: 12 }}>{t.role}</Text>
         </View>
       ))}
@@ -103,17 +112,24 @@ export function HomeScreen({ navigation }) {
 
 export function CategoriesScreen({ navigation }) {
   const { data, loading } = useData('categories', '/categories');
+  const { width } = useCols();
+  const ccols = width >= 1000 ? 7 : width >= 720 ? 5 : 3;
   if (loading && !data) return <Loader />;
   return (
     <ScrollView style={{ backgroundColor: C.bg }}>
-      {data.map((g) => (
-        <View key={g.id} style={{ margin: 12, marginBottom: 0 }}>
-          <Text style={{ fontWeight: '800', fontSize: 16, marginVertical: 8 }}>{g.icon} {g.name}</Text>
-          {g.children.map((c) => (
-            <TouchableOpacity key={c.id} testID={`cat-${c.slug}`} onPress={() => navigation.navigate('Collection', { slug: c.slug })} style={{ backgroundColor: '#fff', padding: 14, borderRadius: 8, marginBottom: 6, borderWidth: 1, borderColor: C.line, flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontWeight: '600' }}>{c.icon} {c.name}</Text><Text style={{ color: C.muted }}>›</Text>
-            </TouchableOpacity>
-          ))}
+      {data.filter((g) => g.children.length).map((g) => (
+        <View key={g.id} style={{ marginHorizontal: 14, marginTop: 18 }}>
+          <Text style={{ fontWeight: '800', fontSize: 20, marginBottom: 12, color: C.ink }}>{g.name}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            {g.children.map((c) => (
+              <TouchableOpacity key={c.id} testID={`cat-${c.slug}`} onPress={() => navigation.navigate('Collection', { slug: c.slug })} style={{ width: `${100 / ccols - 2}%`, marginBottom: 14, alignItems: 'center' }}>
+                <View style={{ width: '100%', aspectRatio: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  {c.image_url ? <Img src={c.image_url} alt={c.name} seed={c.id} /> : <Text style={{ fontSize: 34 }}>{c.icon}</Text>}
+                </View>
+                <Text numberOfLines={2} style={{ fontSize: 12.5, textAlign: 'center', fontWeight: '500', marginTop: 6, color: C.ink }}>{c.name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       ))}
       <View style={{ height: 30 }} />

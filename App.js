@@ -45,7 +45,7 @@ function Root() {
   if (!ready) return <View style={{ flex: 1, justifyContent: 'center' }}><Loader /></View>;
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: C.nav }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
+      <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: C.nav2 }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="Collection" component={ListingScreen} options={{ title: 'Products' }} />
         <Stack.Screen name="Search" component={ListingScreen} options={{ title: 'Search' }} />

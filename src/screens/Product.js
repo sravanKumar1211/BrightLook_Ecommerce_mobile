@@ -29,21 +29,21 @@ export default function ProductScreen({ route, navigation }) {
 
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={{ height: 260, backgroundColor: '#fff', padding: 14 }}><Img src={p.images[0]?.url || variant.image_url} alt={p.title} seed={p.id} /></View>
+      <View style={{ height: 280, backgroundColor: '#fff', padding: 16, margin: 12, borderRadius: 16, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}><Img src={p.images[0]?.url || variant.image_url} alt={p.title} seed={p.id} /></View>
       <Card>
-        {off > 0 && <Text style={{ color: '#cc0c39', fontWeight: '700', fontSize: 13 }}>-{off}% off</Text>}
-        <Text style={{ fontSize: 19, fontWeight: '600', marginVertical: 4, color: C.ink }}>{p.title}</Text>
+        {off > 0 && <Text style={{ alignSelf: 'flex-start', backgroundColor: '#e1f6ee', color: '#067d62', fontWeight: '800', fontSize: 12, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' }}>{off}% off</Text>}
+        <Text style={{ fontSize: 20, fontWeight: '700', marginVertical: 6, color: C.ink }}>{p.title}</Text>
         {p.brand ? <Text style={{ color: C.deep }}>Visit the {p.brand} Store</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
-          <Text testID="pdp-price" style={{ fontSize: 28, fontWeight: '500', color: C.ink }}>{inr(unit)}</Text>
+          <Text testID="pdp-price" style={{ fontSize: 30, fontWeight: '800', color: C.ink }}>{inr(unit)}</Text>
           {variant.mrp > unit && <Text style={{ color: C.muted }}>M.R.P.: <Text style={{ textDecorationLine: 'line-through' }}>{inr(variant.mrp)}</Text></Text>}
           <Text style={{ color: C.muted, fontSize: 11 }}>Incl GST</Text>
         </View>
-        <Text style={{ backgroundColor: C.soft, padding: 8, borderRadius: 8, marginTop: 8, fontSize: 12, fontWeight: '600' }}>🚚 Free delivery on ₹1000+   ⚡ 60 Mins   💵 Pay on Delivery</Text>
+        <Text style={{ backgroundColor: C.soft, padding: 10, borderRadius: 12, marginTop: 10, fontSize: 12, fontWeight: '600' }}>🚚 Free delivery on ₹1000+   ⚡ 60 Mins   💵 Pay on Delivery</Text>
         {variant.bulk_prices.length > 0 && (
-          <View style={{ backgroundColor: C.soft, borderRadius: 10, padding: 10, marginTop: 10 }}>
-            <Text style={{ fontWeight: '800' }}>Unlock Bulk Prices</Text>
-            {variant.bulk_prices.map((b) => <Text key={b.min_qty}>{b.min_qty}+ units → {inr(b.price)} each</Text>)}
+          <View style={{ backgroundColor: C.nav2, borderRadius: 12, padding: 12, marginTop: 10 }}>
+            <Text style={{ fontWeight: '800', color: '#fff' }}>Unlock bulk prices</Text>
+            {variant.bulk_prices.map((b) => <Text key={b.min_qty} style={{ color: '#e6f4f7' }}>{b.min_qty}+ units → {inr(b.price)} each</Text>)}
           </View>
         )}
         {(p.options || []).map((o) => (
@@ -53,7 +53,7 @@ export default function ProductScreen({ route, navigation }) {
               {o.values.map((val) => {
                 const on = sel[o.name] === val; const ok = available(o.name, val);
                 return (
-                  <TouchableOpacity key={val} disabled={!ok} onPress={() => setSel({ ...sel, [o.name]: val })} style={{ borderWidth: 1, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.soft : '#fff', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7, opacity: ok ? 1 : 0.35 }}>
+                  <TouchableOpacity key={val} disabled={!ok} onPress={() => setSel({ ...sel, [o.name]: val })} style={{ borderWidth: 1, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.soft : '#fff', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, opacity: ok ? 1 : 0.35 }}>
                     <Text style={{ fontWeight: on ? '800' : '500', color: on ? C.brandDark : C.ink }}>{val}</Text>
                   </TouchableOpacity>
                 );

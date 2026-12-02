@@ -54,29 +54,36 @@ export function ProductCard({ p, navigation }) {
   const off = pct(p.mrp, p.price);
   const multi = p.variant_count > 1;
   const open = () => navigation.navigate('Product', { handle: p.handle });
+  const add = () => {
+    dispatch(addItem({ variant_id: p.variant_id, qty: 1, title: p.title, variant_title: null, price: p.price, mrp: p.mrp, image_url: p.image_url, handle: p.handle }));
+    dispatch(toast('Added to cart', 'success'));
+  };
   return (
     <View style={[s.pcard, { width: `${100 / cols - 1.5}%` }]}>
-      <TouchableOpacity onPress={open} style={s.pimg}>
+      <TouchableOpacity onPress={open} activeOpacity={0.85} style={s.pimg}>
         <Img src={p.image_url} alt={p.title} seed={p.id} />
-        {off > 0 && <Text style={s.save}>-{off}%</Text>}
+        {p.is_new ? <Text style={s.newTag}>New</Text> : null}
       </TouchableOpacity>
-      <View style={{ padding: 8, gap: 3, flex: 1 }}>
-        <TouchableOpacity onPress={open}><Text numberOfLines={2} style={{ fontSize: 13, minHeight: 36, color: C.ink }}>{p.title}</Text></TouchableOpacity>
-        <Text style={{ fontSize: 19, fontWeight: '700', color: C.ink }}>{inr(p.price)}</Text>
-        {off > 0 && <Text style={{ color: C.muted, fontSize: 12 }}>M.R.P.: <Text style={{ textDecorationLine: 'line-through' }}>{inr(p.mrp)}</Text></Text>}
-        {p.bulk_price ? <Text style={{ color: C.brandDark, fontSize: 12, fontWeight: '600' }}>Bulk price {inr(p.bulk_price)}</Text> : null}
-        <Text style={{ color: C.ok, fontSize: 11, fontWeight: '600' }}>Assured 1% cashback</Text>
-        {p.spec_tag ? <Text style={s.chip}>{p.spec_tag}</Text> : null}
-        <View style={{ marginTop: 'auto', paddingTop: 6 }}>
-          {!p.in_stock ? <Btn small kind="plain" disabled title="Sold Out" style={s.btnO} />
-            : multi ? <Btn small kind="outline" title={`${p.variant_count} Options`} onPress={open} />
-            : inCart ? <Stepper qty={inCart.qty} onChange={(q) => dispatch(setQty({ variant_id: p.variant_id, qty: q }))} />
-            : <Btn small kind="primary" title="Add to Cart" testID={`add-${p.handle}`} onPress={() => {
-              dispatch(addItem({ variant_id: p.variant_id, qty: 1, title: p.title, variant_title: null, price: p.price, mrp: p.mrp, image_url: p.image_url, handle: p.handle }));
-              dispatch(toast('Added to cart', 'success'));
-            }} />}
-        </View>
+      <View style={s.actWrap}>
+        {!p.in_stock ? <Text style={[s.addBtn, { borderColor: '#c6cfd2', color: '#8a959a' }]}>Sold out</Text>
+          : multi ? <TouchableOpacity onPress={open} style={s.addBox}><Text style={s.addT}>Add</Text><Text style={s.addS}>{p.variant_count} options</Text></TouchableOpacity>
+          : inCart ? <View style={s.miniStep}>
+              <TouchableOpacity onPress={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty - 1 }))}><Text style={s.miniT}>−</Text></TouchableOpacity>
+              <Text style={s.miniQ}>{inCart.qty}</Text>
+              <TouchableOpacity onPress={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty + 1 }))}><Text style={s.miniT}>+</Text></TouchableOpacity>
+            </View>
+          : <TouchableOpacity testID={`add-${p.handle}`} onPress={add} style={s.addBox}><Text style={s.addT}>Add</Text></TouchableOpacity>}
       </View>
+      <TouchableOpacity onPress={open} style={{ paddingTop: 8, gap: 3 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+          <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink }}>{inr(p.price)}</Text>
+          {off > 0 && <Text style={{ color: C.muted, fontSize: 12, textDecorationLine: 'line-through' }}>{inr(p.mrp)}</Text>}
+        </View>
+        {off > 0 && <Text style={s.offChip}>{off}% off</Text>}
+        {p.bulk_price ? <Text style={s.bulkPill}>Bulk price {inr(p.bulk_price)}</Text> : null}
+        {p.brand ? <Text style={{ color: C.muted, fontSize: 12 }}>{p.brand}</Text> : null}
+        <Text numberOfLines={2} style={{ fontSize: 13.5, fontWeight: '600', color: C.ink }}>{p.title}</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -106,18 +113,26 @@ export function Toast() {
 }
 
 export const s = StyleSheet.create({
-  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 99, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
-  btnP: { backgroundColor: C.brand, borderColor: C.brand }, btnO: { borderColor: C.brand }, btnD: { backgroundColor: C.ink, borderColor: C.ink }, btnR: { borderColor: '#fecaca' },
+  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
+  btnP: { backgroundColor: C.brand, borderColor: C.brand }, btnO: { borderColor: C.brand }, btnD: { backgroundColor: C.nav2, borderColor: C.nav2 }, btnR: { borderColor: '#fecaca' },
   btnT: { fontWeight: '700', color: '#fff', fontSize: 14 },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, backgroundColor: '#fff', color: C.ink },
-  card: { backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: C.line, padding: 14, marginHorizontal: 10, marginVertical: 5, elevation: 1 },
+  input: { borderWidth: 1, borderColor: '#cfdde1', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, backgroundColor: '#fff', color: C.ink },
+  card: { backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 16, marginHorizontal: 12, marginVertical: 6 },
   err: { color: '#991b1b', backgroundColor: '#fef2f2', padding: 10, borderRadius: 8, marginVertical: 6 },
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: C.brand, borderRadius: 99, overflow: 'hidden' },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: C.brand, borderRadius: 12, overflow: 'hidden' },
   stepBtn: { backgroundColor: C.brand, width: 38, height: 34, alignItems: 'center', justifyContent: 'center' }, stepT: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  pcard: { width: '48.5%', backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: C.line, marginBottom: 10, overflow: 'hidden', elevation: 1 },
-  pimg: { height: 140, padding: 8, backgroundColor: '#fff' },
-  save: { position: 'absolute', left: 6, top: 6, backgroundColor: '#cc0c39', color: '#fff', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
+  pcard: { width: '48.5%', marginBottom: 14 },
+  pimg: { height: 150, padding: 10, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
+  actWrap: { position: 'absolute', right: 8, top: 108 },
+  addBox: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.brand, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 4, alignItems: 'center', elevation: 2 },
+  addT: { color: C.brandDark, fontWeight: '800', fontSize: 14 }, addS: { color: C.muted, fontSize: 10 },
+  addBtn: { backgroundColor: '#fff', borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontWeight: '700', fontSize: 12, overflow: 'hidden' },
+  miniStep: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.brand, borderRadius: 10, paddingHorizontal: 4 },
+  miniT: { color: '#fff', fontSize: 20, fontWeight: '700', paddingHorizontal: 8 }, miniQ: { color: '#fff', fontWeight: '800', minWidth: 18, textAlign: 'center' },
+  newTag: { position: 'absolute', left: 6, top: 6, backgroundColor: '#e0f4f8', color: C.brandDark, fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: 'hidden' },
+  offChip: { alignSelf: 'flex-start', backgroundColor: '#e1f6ee', color: '#067d62', fontWeight: '800', fontSize: 11, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 1, overflow: 'hidden' },
+  bulkPill: { alignSelf: 'flex-start', backgroundColor: C.nav2, color: '#fff', fontSize: 11, fontWeight: '600', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   chip: { backgroundColor: '#f1f5f9', color: '#334155', fontSize: 11, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, alignSelf: 'flex-start', overflow: 'hidden' },
   toastWrap: { position: 'absolute', bottom: 90, left: 0, right: 0, alignItems: 'center' },
-  toast: { backgroundColor: '#1c1f26', color: '#fff', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, overflow: 'hidden', fontWeight: '600' },
+  toast: { backgroundColor: C.nav2, color: '#fff', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, overflow: 'hidden', fontWeight: '600' },
 });
